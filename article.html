@@ -1315,3 +1315,224 @@
   </script>
 </body>
 </html>
+nect 里）</li>\n<li>宣传视频里是否给应用套了设备边框（答案在视频文件里）</li>\n<li>是否存在隐藏功能或上架后开关（答案在运行行为里）</li>\n<li>Google 新个人账号的 12 人、14 天封闭测试（答案在 Play Console 里）</li>\n<li>商品页是否宣称了应用没有的功能（要把列表和实际构建对照）</li>\n<li>图标或截图里是否用了 Apple 设备图片或商标（答案在二进制资产里）</li>\n<li>第三方 SDK 是否在以你的名义违规（答案在供应商的政策里）</li>\n<li>中国区商店页面是否出现外部 AI 服务引用</li>\n<li>是否在权限弹窗之前放了标题为「允许」的按钮</li>\n<li>宣传素材里是否有标价、不可验证的宣称、或指向其他应用的引用</li>\n<li>是否涉及人口贩运或儿童剥削</li>\n</ul>\n\n<p>这 11 条的共同点：<span class="ye">事实不在仓库里。</span>项目没有为它们硬造一个 grep，造得出来才奇怪。它们在文档里被标成 manual check，并且明确写出「这是启发式，不是判决」。</p>\n\n<p>反过来看那 117 条有配方的，全部是「仓库里能看到字符」的东西：Info.plist 里缺某个 key、Gradle 里 targetSdk 太低、代码里出现 localhost、用了 Stripe 却没接 StoreKit。</p>\n\n<div class="tip-box">能力边界应该写进数据结构，而不是写进免责声明。</div>\n\n<p>这句话对做尽调的人是个提醒。判断一个工具能不能信，别看它声称覆盖多少条规则，看它<span class="hl">怎么处理自己覆盖不了的那部分</span>。</p>\n\n<p>把三条铁律合起来看，这个系统其实只有三个出口：</p>\n\n<pre class="diagram">\n+-------------------------------------------------------------------+\n| 出口一   代码可判定   117 条配方        ->  CLEAR / BLOCKED       |\n+-------------------------------------------------------------------+\n| 出口二   只能人证     7 项 readiness    ->  fail 永远阻塞         |\n+-------------------------------------------------------------------+\n| 出口三   无法判定     11 条无配方       ->  标 manual check，不猜 |\n+-------------------------------------------------------------------+\n</pre>\n\n<p>三个出口里，只有第一个能被机器自动关闭。另外两个必须由人把结论写下来，而且写下来的东西有版本号、有覆盖范围、有一年有效期。这就是它和「一份 PDF 检查表」的全部差别。</p>\n\n<h2>七、铁律二：看不见，就不能算通过</h2>\n\n<p>L2 的 7 项人证，规则写得比大部分内部控制系统还狠：</p>\n\n<ul>\n<li>任何一项记为 fail，<span class="hl">永远阻塞</span>。演示账号登不进去，和缺一个用途说明字符串，是同一个级别的严重性。</li>\n<li>文件里设 enforce 为 true（或环境变量 APP_STORE_GUARD_REQUIRE_READINESS=1），则任何 todo 也阻塞。CI 里必须这么设。</li>\n<li><span class="ye">文件存在但读不出来，无条件阻塞。</span>包括 JSON 坏掉、某个检查项的值不是纯文本、同名路径是个文件夹或坏链接、机器上没有 python3。理由只有一句：读不出来，就看不见里面有没有 fail。</li>\n<li>n/a 只有在 notes 里写了理由才算数。privacy_labels_match_runtime 这一项永远不接受 n/a——因为每个应用都有隐私标签。</li>\n<li>checked_on 早于 30 天、缺失、或写成未来日期，都会被标记。上个月的 pass 对这次构建什么都没说。</li>\n</ul>\n\n<p>这套规则的哲学是一句话：<span class="hl">默认不安全，需要主动提供证据才能转为安全。</span></p>\n\n<p>它在工程上叫 fail closed。在财务上有个更直白的说法：坏账准备要按最坏情况计提，不能因为「大概率收得回来」就少提。同一个道理——不确定性的成本，应该由<span class="ye">主张安全的那一方</span>承担。</p>\n\n<h2>八、铁律三：提案不是义务</h2>\n\n<p>L3 的 16 条监管要求，standing 有五个取值：</p>\n\n<div class="table-wrap"><table>\n<thead><tr><th>standing</th><th>含义</th><th>能否阻塞发布</th></tr></thead>\n<tbody>\n<tr><td>in_force</td><td>已生效法律</td><td><span class="gr">能</span></td></tr>\n<tr><td>store_policy</td><td>商店现行政策</td><td><span class="gr">能</span></td></tr>\n<tr><td>in_force_later</td><td>已立法，指定日期生效</td><td><span class="gr">能</span>（到期后）</td></tr>\n<tr><td>proposed</td><td>立法提案</td><td><span class="hl">不能</span></td></tr>\n<tr><td>guidance</td><td>指引、非强制</td><td><span class="hl">不能</span></td></tr>\n</tbody>\n</table></div>\n\n<p>16 条的实际分布是：in_force 10 条、store_policy 4 条、in_force_later 1 条、proposed 1 条。那条 proposed 是澳洲的 Childrens Online Privacy Code——已经立法但还没生效，所以它不能阻塞，只能被标记出来。</p>\n\n<p>再加一条更细的约束：<span class="ye">每条规则必须带一条逐字引用</span>，且引用要声明它证明的是「义务」还是「生效日期」。只有义务和生效日期都有引用支撑，规则才允许阻塞。引用读不出来——比如 EUR-Lex 当天拒绝自动访问——状态标为 unverified 并写明原因，规则降级为「请确认来源」，永不阻塞。</p>\n\n<div class="tip-box">把「预期」和「已生效」分开记账，是做政策判断的第一条纪律。</div>\n\n<p>这一条在投资里天天用：政策预期不能折现成现金流，补贴承诺不能计入当期收入。软件里的等价物就是——proposed 不能 block。</p>\n\n<h2>九、硬工程：HTTP 200 不是证据</h2>\n\n<p>这个项目有个 258 行的小脚本，叫 verify-citations.py，干一件很朴素的事：确认仓库里引用的每一条 URL 都是真的。</p>\n\n<p>朴素到无趣，直到你读到它的文件头注释：</p>\n\n<pre class="code-block">"""Verifies every cited URL in the repo is real, not a soft-404.\nAn HTTP 200 is not proof: some hosts serve a generic index for any unknown id."""</pre>\n\n<p>它给出的解释更具体：<span class="hl">Apple 对任何不存在的文章 id 都返回一份字节完全相同的 news 索引页。</span>所以你编一条 developer.apple.com/news?id=whatever，它返回 200，内容是真实的——只是和你要引用的东西毫无关系。</p>\n\n<p>解决办法是这样的：</p>\n\n<ol>\n<li>对每个受测域名，先请求一个<span class="ye">故意伪造的对照 id</span>；</li>\n<li>把返回内容的前 200KB 做 SHA-256，取前 16 位当指纹；</li>\n<li>逐条请求真实引用，指纹与对照相同即判定 FABRICATED；</li>\n<li>把 401、403、405、429 归为「可达但拒绝自动化，不算缺陷」；5xx 归为「主机故障，不是编造，但抓它的监控在静默收空」；</li>\n<li>只有 FABRICATED 和 UNREACHABLE 才 FAIL。</li>\n</ol>\n\n<p>第 4 步是这套设计里最难写、也最值得学的部分。它有一行注释：</p>\n\n<pre class="code-block"># Treating these as dead would make the gate noise,\n# and a noisy gate gets disabled.</pre>\n\n<p><span class="hl">一个充满误报的门禁，会被关掉。而被关掉的门禁，保护能力等于零。</span></p>\n\n<p>这个判断看起来像妥协，其实是把「人的行为」当成了系统的一部分来设计。合规工具的死因从来不是漏报——漏报没人知道；死因是误报太多，用户学会忽略它。</p>\n\n<h2>十、还有五个我没想到的细节</h2>\n\n<p><span class="ye">第一，签署是带版本号的一年期合同。</span></p>\n\n<p>每条规则有 revision。你的签署要写 outcome 为 compliant、revision 必须等于当前版本、covers 必须覆盖该规则的全部证明项（包括那些自动检查项，附上检查结果作为证据）、regions 必须覆盖你实际发售的每个国家。不能填未来日期，一年后过期。</p>\n\n<p>规则一改，revision 加一，<span class="hl">所有人的签署自动失效</span>。这个设计解决了一个真实的管理问题：合规文档最常见的失效方式不是没人签，是签完之后规则变了、签字还挂着。</p>\n\n<p><span class="ye">第二，豁免必须有到期日。</span></p>\n\n<pre class="code-block">{\n  "app": "Example App",\n  "finding_id": "IOS-EXAMPLE-ID",\n  "severity": "high",\n  "file": "ios/App/Tests/Fixtures/Info.plist",\n  "reason": "The flagged string is a test fixture that never ships in the release build.",\n  "evidence": "Release target excludes Tests/Fixtures, see Build Phases in docs/review/2026-11.png",\n  "reviewed_by": "Your Name",\n  "expires": "2027-02-01"\n}</pre>\n\n<p>七个字段一个都不能省：谁审的、为什么、证据在哪、什么时候过期。永久豁免在合规里等于没有豁免——因为它会一直留在那里，直到规则和环境都变了，也没人再看一眼。</p>\n\n<p><span class="ye">第三，新鲜度必须打印出来。</span></p>\n\n<p>每次运行，报告开头会有一行说明规则包的年龄：最老的来源是什么时候核实的、最新的、有多少条超过了 60 天窗口。如果连最新的来源都超窗，直接打印 Rule pack STALE 并给出更新命令。如果日期读不出来或无法比较，它会明说「新鲜度未检查」——<span class="hl">而不是保持沉默</span>。</p>\n\n<p>这一点看着像细节，其实是整个系统的诚实度测试。一个系统在信息缺失时的默认行为，比它在信息完整时的表现更能说明设计者的水平。</p>\n\n<p><span class="ye">第四，多应用批量扫描时，三个字段缺一个就是错误。</span></p>\n\n<p>项目里有个 Fleet Sweep，用来一次扫一家公司的所有应用。每个应用在 fleet.json 里必须显式声明三样东西：platforms（上哪些端）、regions（在哪些国家发售）、features（涉及哪些品类——放贷、加密、医疗、生成式 AI、个人数据、订阅、社交、电商、儿童内容）。</p>\n\n<p>缺一个不是「跳过」，是<span class="hl">报错</span>。代码注释里的理由是：一个未知的适用范围会静默地把规则丢掉。换句话说，它拒绝在信息不全的时候给出「这个应用没问题」的结论——因为那个结论一定是错的，只是错得看不出来。</p>\n\n<p>然后是那条我反复引用的判据：任何一条已验证、已生效、适用于你的规则，如果没有有效签署，该应用直接 BLOCKED。不是警告，不是提示，是阻塞。</p>\n\n<p><span class="ye">第五，元数据层有「检测 → 建议 → 复验」的闭环。</span></p>\n\n<p>metadata-audit.py 的 --propose 会写出建议修改，但<span class="hl">不动源文件</span>。这个约束很克制：工具可以提建议，不能替你改文案——因为商店文案是有作者、有品牌语气、有法务审过的，自动改写一旦被误合进主干，代价远大于省下的那几分钟。</p>\n\n<p>它查的东西比想象中具体：字符数限制、是否提到其他平台、是否承诺了未来才有的功能、是否有对 Apple 的负面表述、脏话、排名与价格宣称、关键词格式、缺隐私政策链接、订阅却缺条款链接、中国区是否出现外部 AI 服务引用、URL 是否是合法的 http 或 https（只有加 --check-urls 才真的去访问）。而且它按 locale 文件夹逐个审，像 fastlane 一样从 default 目录和父目录继承填充，每条发现都会标明是哪个语言版本。</p>\n\n<p>「检测 → 给建议 → 人改 → 再跑一遍验证」——这个循环听着平淡，但它是唯一一个能让工具长期留在流水线里的形状。因为人在环里，出错的成本可控；而每次跑都能给出新信息，工具就不会被当成噪音。</p>\n\n<h2>十一、为什么这件事不用大模型</h2>\n\n<p>这是我看完整个仓库后最想问的问题，也是最值得写下来的一段。一个 2026 年的合规项目，128 条规则、117 条检测、16 条法条，全部用 grep、plutil、JSON 和 Bash 实现，一行推理都没有。是保守，还是算过账？</p>\n\n<p>我倾向于是算过账的，理由有三条。</p>\n\n<p><span class="ye">第一，判定结果必须可复现。</span>同一个 commit，跑两次，结论必须一样。这不是洁癖——它决定了这个东西能不能进 CI。一个偶发报红的门禁，两周内就会被加白名单。</p>\n\n<p><span class="ye">第二，误报必须可定位、可回归。</span>一条 grep 配方误报了，你能打开那个文件看到第几行、为什么匹配，然后改正则、加测试用例。一个模型误报了，你只能重新跑一遍，祈祷它这次想清楚。而合规场景里，误报的代价不是「烦」，是「团队从此不信这个工具」。</p>\n\n<p><span class="ye">第三，也是最关键的：举证责任在「我做了这个检查」，不在「模型觉得没问题」。</span>被拒之后你要向 Resolution Center 说明你做了什么。一份能贴进申诉材料的 grep 命令和它的输出，是证据；一句「我们的 AI 判断这里是合规的」，不是。</p>\n\n<p>但它并不排斥模型——恰恰相反，整个仓库有一半是写给模型读的：AGENTS.md 11KB，是给编码 Agent 的强制检查清单；agent-os/skill/SKILL.md 10KB，是一份完整的技能说明；agent-os/commands/app-store-audit.md 是斜杠命令的定义。模型在这里干的是另一件事：<span class="hl">读政策原文、解释条款为什么这么写、按你的技术栈生成修复代码、起草申诉话术、把发现排成一张能给人看的表。</span></p>\n\n<p>分工很清楚：<span class="ye">模型负责解释，脚本负责判决。</span></p>\n\n<p>这条分工可以一般化，而且我认为它是 2026 年做 AI 产品最重要的一条工程直觉：<span class="hl">凡是结论要进合同、进审计、进监管申报的环节，用确定性逻辑；凡是输出是给人看的解释、建议、草稿的环节，用模型。</span>把这两件事混在一起的产品，通常两头都不合格——判定不可信，解释也不自由。</p>\n\n<h2>十二、边界：它明确承认做不到什么</h2>\n\n<p>这一节我几乎照抄项目原文，因为写得太老实了：</p>\n\n<ul>\n<li><span class="ye">4.3（垃圾或重复应用）和 4.2（最低功能）无法用静态扫描判定。</span>Apple 判的是「你的二进制、元数据、概念是否和商店里已有的应用像」，而商店不在你的仓库里。项目只做两件事：标出「极薄的 WebView 壳」（启发式，不是判决），以及给出申诉话术——逐条回应 Resolution Center，说清独特在哪里、给谁用，附一段能体现差异的录屏。</li>\n<li>截图与构建是否一致，只能人证。</li>\n<li>iPad 布局不做扫描。</li>\n<li>试用文案是否对该 Apple ID 已经用过一次，不做扫描。项目给了正确做法：调 StoreKit 2 的 isEligibleForIntroOffer，并在文案里写清试用结束后收多少。</li>\n<li>华为应用市场、三星 Galaxy Store、其他中国安卓商店：只有文档，没有代码检查。</li>\n<li>一个全新的 Google 个人账号需要 12 个测试者连续 14 天的封闭测试，Guard 看不到 Play Console，所以这只是检查清单里的一行。</li>\n<li>规则包是带日期的快照，不是实时读取。每两个月做一次 gap sweep，中间靠 6 个监控脚本盯 Apple 新闻源和 Play 政策页，覆盖 25 条关键轨道。</li>\n<li>排队时间省不掉。Apple 官方口径是 50% 在 24 小时内审完、90% 在 48 小时内。项目自己承认：这个 playbook 省的是你本可以避免的那一轮返工，不是排队时间本身。</li>\n</ul>\n\n<p>一个合规工具愿意写清楚「我这里没有覆盖」，比它多列 50 条规则更有价值。因为读者唯一会犯的致命错误，就是把空白当成绿色。</p>\n\n<h2>十三、投资视角</h2>\n\n<p>把镜头拉开。App Store 审核这件事，对一家做 App 的公司意味着什么？</p>\n\n<p>它不是一个质量指标，是一个<span class="ye">准入闸门</span>。闸门的成本结构很特殊：拒一次，损失的不是「一部分质量分」，而是整轮时间。一轮从提交到拒稿到修复到重提，短则三天，长则五周——项目引用开发者反馈说，新应用和拒稿后的那一轮最久。</p>\n\n<p>所以「提前十分钟发现」的价值，等于「省掉一轮」，而不是「提升了一点通过率」。</p>\n\n<p>按这个口径算一遍。假设一个 5 人移动团队，人均月成本 3 万（含社保、工位、管理摊销），一个月按 21.75 个工作日算，日成本约 6,900 元。一次驳回的典型代价是：等审核 3 到 10 天、修复 1 到 2 天、重新排队 3 到 10 天，取中位 8 个工作日——<span class="ye">这一轮的沉没成本约 5.5 万元</span>，还不算错过市场窗口和渠道排期的机会成本。</p>\n\n<p>这个工具的成本是：集成半天，每次发版做 7 项人证约 1 小时。也就是说，<span class="hl">一年只要避免一次返工，投入产出比就是正的</span>；避免两次，就开始有净利润。</p>\n\n<p>这个算法当然粗，也没算规则维护的分摊成本。但它说明了一件事：合规工具的价值不该用「规则覆盖了多少条」来衡量，该用<span class="ye">它拦住了几次「本来一定会发生的事故」</span>来衡量。这也是为什么它把 false pass 当成唯一的红线——误报让人烦躁，漏报让人损失一整轮。</p>\n\n<div class="table-wrap"><table>\n<thead><tr><th>维度</th><th>老做法</th><th>这个项目的做法</th><th>判断</th></tr></thead>\n<tbody>\n<tr><td>规则来源</td><td>网上抄的清单，不知哪年的</td><td>每条带 URL、核实日期、逐字引用</td><td>可追溯，能进底稿</td></tr>\n<tr><td>判定方式</td><td>人肉过一遍，凭经验</td><td>117 条确定性配方 + 11 条明确标注不可扫</td><td>可复核，但覆盖不完整</td></tr>\n<tr><td>不可判定项</td><td>默认跳过，等于默认通过</td><td>强制人证，fail 永远阻塞</td><td>更慢，但不会假绿</td></tr>\n<tr><td>规则变更</td><td>靠人发现</td><td>新鲜度行 + 6 个监控 + 双月 gap sweep</td><td>有机制，但仍非实时</td></tr>\n<tr><td>法规效力</td><td>一锅端，都要合规</td><td>五态分级，proposed 不阻塞</td><td>判断力最强的一处</td></tr>\n<tr><td>引用可信度</td><td>点开能开就算真的</td><td>对照指纹判伪造</td><td>少数能自动识破编造引用的实现</td></tr>\n<tr><td><span class="hl">成本</span></td><td>零</td><td>集成 30 分钟 + 每次扫描 1 秒到 1 分钟 + 7 项人证</td><td><span class="hl">这一行它输了</span></td></tr>\n<tr><td><span class="hl">维护责任</span></td><td>无</td><td>规则变了签署全部失效，要重签</td><td><span class="hl">这一行它也输了</span></td></tr>\n</tbody>\n</table></div>\n\n<p>表里有两行是它更差的，我特意留着。任何工具都有采购成本，而<span class="ye">合规工具的成本主要不在工具本身，在它要求的组织纪律</span>。7 项人证意味着每次发版都要有人真的在真机上删一次账号；签署带一年有效期意味着每年要重签一轮；豁免带到期日意味着总有人在日历上记着这件事。</p>\n\n<p>这些成本是真实的，而且往往是决定一个团队会不会真的用它的原因。</p>\n\n<p><span class="ye">护城河在哪？</span>不在那 128 条 JSON，也不在 235KB 的 Bash。护城河在那 117 条配方的正确性——每一条都是一个「政策条款 → 布尔表达式」的翻译，翻错的代价是假绿。而这类翻译只能靠真实拒稿信反推：仓库里有一份 docs/MISTAKE-PATTERNS.md 收录真实拒稿案例，一份 docs/GAP-ANALYSIS-2026-11.md 记录双月扫描发现的缺口。这是运营出来的资产，不是写出来的。</p>\n\n<p><span class="ye">风险呢？</span>三条。</p>\n\n<ol>\n<li><span class="hl">作者单点。</span>一人维护，8,654 星、695 fork、40 个 open issue。规则时效性是这个产品的全部价值，而它依赖一个人每两个月做一次全量扫描。</li>\n<li><span class="hl">许可不是标准开源。</span>用的是 OpenRoots Agent License 2.3，SPDX 标 LicenseRef-OpenRoots-ORA-2.3，LICENSE 文件只是一份指针，正式条款在 openroots.org 上。商用前必须让法务读原文——这类自定义许可通常带署名、商标或再分发约束。</li>\n<li><span class="hl">规则包永远是过去时。</span>它自己说了：快照，不是实时读取。所以它降低的是「已知原因导致的拒稿」，对「本周刚出的新政策」无能为力。</li>\n</ol>\n\n<h2>十四、四条今天就能用的</h2>\n\n<ol>\n<li><span class="ye">给你的检查清单加一列「这条是怎么被证明的」。</span>三选一：自动化、人证、无法判定。无法判定的那一列不要留空，写清楚为什么——留空迟早被读成「没问题」。</li>\n<li><span class="ye">把「提案」和「已生效」分开。</span>任何合规、风控、政策判断，都做一个 standing 字段。proposed 永不允许阻塞，只在报告里出现。这一条能省掉大量「听说明年要征」造成的过度反应。</li>\n<li><span class="ye">给每个豁免加到期日。</span>没有到期日的例外，等于永久的规则漏洞。这一条对技术债同样成立。</li>\n<li><span class="ye">在你的自动化门禁里区分三种失败：红了、没检查、环境坏了。</span>大多数管道把后两种都当第一种处理，于是团队学会忽略红色。区分开之后，红色才有意义。</li>\n</ol>\n\n<h2>十五、最后一句</h2>\n\n<p>这个项目最值得抄的不是它的检查项，是它对自己能力的那句定义：</p>\n\n<div class="tip-box">一个干净的扫描不是批准。它只是把「你会在提交后第三天学到的东西」，挪到了提交前的十分钟。</div>\n\n<p>所有做风控、做尽调、做质量门禁的人，最终都要回答同一个问题：<span class="hl">你交付的是「没有问题」，还是「我知道问题可能在哪，以及我没看的地方在哪」？</span></p>\n\n<p>只有后者能长期活下去。</p>\n\n<p class="dim">数据来源：GitHub REST API（star、license、建仓时间，2026-11-29 采集；8,654 星、695 fork、2026-06-06 建仓、40 个 open issue、v2.5.4，2026-11-26 更新）。仓库内 data/rejection-patterns.json（128 条）、data/detection-recipes.json（117 条）、data/regulatory-deadlines.json（117 条）、data/ruling-register.json（16 条，register_version 1.1.0）、docs/WHAT-THE-SCAN-PROVES.md、docs/RULING-REGISTER.md、scripts/verify-citations.py、scripts/deadline-checker.py、scripts/release-audit.py、agent-os/skill/SKILL.md、templates/app-review-readiness.json、templates/waivers.example.json。Apple 与 Google 的拒稿和拦截统计来自项目 README 引用的一手来源，属厂商口径，非独立审计。所有数字为采集时刻快照。</p>'
+      },
+    };
+
+    // Related posts data
+    const relatedMap = {
+      'hot-20261118-1': ['mcp-protocol', 'hot-20261112-1', 'ai-agent'],
+      'ai-agent': ['claude-code', 'mcp-protocol'],
+      'claude-code': ['ai-agent', 'efficiency-tools'],
+      'mcp-protocol': ['ai-agent', 'state-enterprise-ai'],
+      'state-enterprise-ai': ['ai-agent', 'efficiency-tools'],
+      'efficiency-tools': ['claude-code', 'state-enterprise-ai'],
+      'hot-20260512-1': ['ai-agent', 'claude-code'],
+      'hot-20260515-1': ['ai-agent', 'claude-code'],
+      'hot-20260518-1': ['ai-agent', 'claude-code', 'hot-20260515-1'],
+      'hot-20260522-1': ['ai-agent', 'hot-20260518-1'],
+      'hot-20260525-1': ['ai-agent', 'hot-20260522-1'],
+      'hot-20260528-1': ['ai-agent', 'hot-20260522-1', 'claude-code'],
+      'hot-20260529-1': ['ai-agent', 'hot-20260528-1', 'hot-20260525-1'],
+      'hot-20260601-1': ['ai-agent', 'mcp-protocol', 'hot-20260529-1'],
+      'hot-20260602-1': ['ai-agent', 'mcp-protocol', 'hot-20260601-1'],
+      'hot-20260605-2': ['ai-agent', 'claude-code', 'hot-20260529-1', 'hot-20260601-1'],
+    
+      'hot-20260609-1': ['ai-agent', 'mcp-protocol', 'hot-20260601-1'],'hot-20260604-1': ['ai-agent', 'claude-code', 'hot-20260602-1'],
+      'hot-20260611-1': ['ai-agent', 'claude-code'],
+      'hot-20260615-1': ['ai-agent', 'claude-code', 'hot-20260601-1', 'hot-20260609-1'],
+      'hot-20260616-1': ['ai-agent', 'hot-20260615-1', 'hot-20260601-1', 'mcp-protocol'],
+      'hot-20260618-1': ['ai-agent', 'hot-20260601-1', 'mcp-protocol', 'efficiency-tools'],
+      'hot-20260619-1': ['alibaba', 'code-review', 'ai-agent', 'claude-code'],
+      'hot-20260622-1': ['ai-agent', 'hot-20260601-1', 'hot-20260619-1', 'mcp-protocol'],
+      'hot-20260623-1': ['ai-agent', 'hot-20260601-1', 'hot-20260611-1', 'hot-20260605-2'],
+      'hot-20260624-1': ['ai-agent', 'claude-code', 'mcp-protocol', 'hot-20260623-1'],
+      'hot-20260625-1': ['ai-agent', 'hot-20260622-1', 'mcp-protocol', 'hot-20260615-1'],
+      'hot-20260626-1': ['ai-agent', 'hot-20260601-1', 'hot-20260622-1', 'mcp-protocol'],
+      'hot-20260629-1': ['ai-agent', 'hot-20260601-1', 'hot-20260618-1', 'mcp-protocol'],
+      'hot-20260630-1': ['ai-agent', 'mcp-protocol', 'hot-20260629-1', 'claude-code'],
+      'hot-20260703-1': ['ai-agent', 'code-review', 'efficiency-tools'],
+      'hot-20260707-1': ['ai-agent', 'claude-code', 'efficiency-tools', 'code-review'],
+      'hot-20260708-1': ['ai-agent', 'hot-20260618-1', 'state-enterprise-ai'],
+      'hot-20260709-1': ['ai-agent', 'hot-20260624-1', 'mcp-protocol', 'hot-20260707-1'],
+      'hot-20260710-1': ['ai-agent', 'claude-code', 'efficiency-tools', 'code-review'],
+      'hot-20260713-1': ['ai-agent', 'hot-20260708-1', 'efficiency-tools', 'state-enterprise-ai'],
+      'hot-20260714-1': ['ai-agent', 'hot-20260618-1', 'hot-20260708-1', 'state-enterprise-ai'],
+      'hot-20260715-1': ['ai-agent', 'claude-code', 'efficiency-tools', 'hot-20260713-1'],
+      'hot-20260717-1': ['ai-agent', 'hallmark', 'claude-code', 'hot-20260715-1'],
+      'hot-20260720-1': ['ai-agent', 'claude-code', 'hot-20260717-1'],
+      'hot-20260722-1': ['ai-agent', 'claude-code', 'hot-20260715-1', 'efficiency-tools'],
+      'hot-20260812-1': ['ai-agent', 'hot-20260605-2', 'mcp-protocol', 'claude-code'],
+      'hot-20260813-1': ['ai-agent', 'claude-code', 'hot-20260812-1'],
+      'hot-20260814-1': ['ai-agent', 'hot-20260715-1', 'hot-20260722-1', 'efficiency-tools'],
+      'hot-20260818-1': ['ai-agent', 'claude-code', 'efficiency-tools', 'hot-20260814-1'],
+      'hot-20260820-1': ['ai-agent', 'claude-code', 'efficiency-tools', 'hot-20260818-1'],
+      'hot-20260821-1': ['ai-agent', 'claude-code', 'efficiency-tools'],
+      'hot-20260824-1': ['ai-agent', 'claude-code', 'efficiency-tools', 'hot-20260710-1'],
+      'hot-20260825-1': ['ai-agent', 'claude-code', 'efficiency-tools', 'hot-20260824-1'],
+      'hot-20260826-1': ['ai-agent', 'claude-code', 'efficiency-tools', 'hot-20260825-1'],
+      'hot-20260827-1': ['ai-agent', 'hot-20260812-1', 'hot-20260821-1', 'state-enterprise-ai'],
+      'hot-20260901-1': ['ai-agent', 'efficiency-tools', 'hot-20260814-1', 'hot-20260813-1'],
+      'hot-20260902-1': ['ai-agent', 'claude-code', 'efficiency-tools', 'hot-20260901-1'],
+      'hot-20260911-1': ['ai-agent', 'state-enterprise-ai', 'efficiency-tools', 'mcp-protocol'],
+      'hot-20260915-1': ['ai-agent', 'state-enterprise-ai', 'hot-20260911-1', 'mcp-protocol'],
+      'hot-20260916-1': ['ai-agent', 'hot-20260915-1', 'efficiency-tools', 'state-enterprise-ai'],
+      'hot-20260917-1': ['ai-agent', 'hot-20260916-1', 'hot-20260818-1', 'mcp-protocol'],
+      'hot-20260918-1': ['ai-agent', 'hot-20260917-1', 'hot-20260821-1', 'state-enterprise-ai'],
+      'hot-20260920-1': ['ai-agent', 'hot-20260917-1', 'hot-20260918-1', 'state-enterprise-ai'],
+      'hot-20260923-1': ['ai-agent', 'hot-20260920-1', 'hot-20260918-1', 'mcp-protocol'],
+      'hot-20260928-1': ['ai-agent', 'hot-20260923-1', 'hot-20260917-1', 'state-enterprise-ai'],
+      'hot-20260929-1': ['ai-agent', 'hot-20260928-1', 'mcp-protocol', 'state-enterprise-ai'],
+      'hot-20261008-1': ['ai-agent', 'hot-20260928-1', 'mcp-protocol', 'hot-20260923-1'],
+      'hot-20261009-1': ['ai-agent', 'hot-20260928-1', 'hot-20260923-1', 'mcp-protocol'],
+      'hot-20261012-1': ['ai-agent', 'hot-20261009-1', 'hot-20260929-1', 'efficiency-tools'],
+      'hot-20261013-1': ['ai-agent', 'hot-20261012-1', 'hot-20261009-1', 'efficiency-tools'],
+      'hot-20261014-1': ['ai-agent', 'hot-20261013-1', 'efficiency-tools', 'mcp-protocol'],
+      'hot-20261016-1': ['ai-agent', 'hot-20261014-1', 'mcp-protocol', 'hot-20260923-1'],
+      'hot-20261019-1': ['ai-agent', 'hot-20261016-1', 'mcp-protocol', 'state-enterprise-ai'],      'hot-20261026-1': ['ai-agent', 'hot-20261019-1', 'hot-20261016-1', 'mcp-protocol'],
+      'hot-20261027-1': ['ai-agent', 'hot-20261026-1', 'hot-20261019-1', 'mcp-protocol'],
+      'hot-20261029-1': ['ai-agent', 'hot-20261019-1', 'mcp-protocol', 'efficiency-tools'],
+      'hot-20261102-1': ['ai-agent', 'hot-20261029-1', 'mcp-protocol', 'efficiency-tools'],
+      'hot-20261103-1': ['ai-agent', 'hot-20261102-1', 'mcp-protocol', 'efficiency-tools'],
+      'hot-20261109-1': ['ai-agent', 'hot-20261102-1', 'hot-20261027-1', 'efficiency-tools'],
+      'hot-20261110-1': ['ai-agent', 'hot-20261009-1', 'mcp-protocol', 'state-enterprise-ai'],
+      'hot-20261111-1': ['ai-agent', 'hot-20261110-1', 'hot-20261027-1', 'efficiency-tools'],
+      'hot-20261112-1': ['ai-agent', 'hot-20261111-1', 'hot-20261019-1', 'efficiency-tools'],
+      'hot-20261116-1': ['ai-agent', 'hot-20261112-1', 'mcp-protocol', 'efficiency-tools'],
+      'hot-20261117-1': ['ai-agent', 'hot-20261116-1', 'mcp-protocol', 'efficiency-tools'],
+      'hot-20261119-1': ['ai-agent', 'hot-20261118-1', 'hot-20261117-1', 'mcp-protocol'],
+      'hot-20261120-1': ['ai-agent', 'hot-20261119-1', 'hot-20261118-1', 'mcp-protocol'],
+      'hot-20261123-1': ['ai-agent', 'hot-20261120-1', 'hot-20261117-1', 'hot-20261116-1'],
+      'hot-20261125-1': ['ai-agent', 'hot-20261123-1', 'mcp-protocol', 'state-enterprise-ai'],
+      'hot-20261126-1': ['ai-agent', 'hot-20261125-1', 'hot-20261123-1', 'mcp-protocol'],
+      'hot-20261127-1': ['ai-agent', 'hot-20261117-1', 'hot-20260918-1', 'mcp-protocol'],
+      'hot-20261129-1': ['ai-agent', 'hot-20261127-1', 'hot-20261123-1', 'mcp-protocol'],
+
+  };
+
+    // ===== Render Article =====
+    const urlParams = new URLSearchParams(window.location.search);
+    const articleId = urlParams.get('id');
+    const article = articles[articleId];
+
+    function renderArticle(article) {
+      const container = document.getElementById('articleContent');
+
+      const catClass = 'cat-' + article.category.toLowerCase();
+      const tagsHtml = article.tags.map(t => '<span class="tag"># ' + t + '</span>').join('');
+
+      container.innerHTML = `
+        <header class="article-header">
+          <span class="article-category ${catClass}">${article.category}</span>
+          <h1 class="article-title">${article.title}</h1>
+          <div class="article-meta">
+            <span>📅 ${article.date}</span>
+            <span>⏱️ ${article.readTime}</span>
+          </div>
+        </header>
+        <div class="article-cover">${article.icon}</div>
+        <div class="article-content">${article.content}</div>
+        <div class="article-footer">
+          <div class="tags">${tagsHtml}</div>
+        </div>
+        <div class="share-section">
+          <span>分享：</span>
+          <button class="share-btn" onclick="share('twitter')" title="Twitter">𝕏</button>
+          <button class="share-btn" onclick="share('weibo')" title="微博">📢</button>
+          <button class="share-btn" onclick="share('copy')" title="复制链接">🔗</button>
+        </div>
+      `;
+
+      // Update SEO
+      document.title = article.title + ' — Harry\'s Blog';
+      document.querySelector('meta[name="description"]')?.setAttribute('content', article.description);
+
+      // Generate TOC
+      const headings = container.querySelectorAll('h2');
+      const tocNav = document.getElementById('tocNav');
+      tocNav.innerHTML = '';
+      headings.forEach((h, i) => {
+        const id = 'heading-' + i;
+        h.id = id;
+        const link = document.createElement('a');
+        link.href = '#' + id;
+        link.textContent = h.textContent;
+        tocNav.appendChild(link);
+      });
+
+      // Render related posts
+      const relatedIds = relatedMap[article.id] || [];
+      if (relatedIds.length > 0) {
+        const below = document.getElementById('belowArticle');
+        const relatedHtml = relatedIds.map(id => {
+          const r = articles[id];
+          return '<a href="article.html?id=' + r.id + '" class="related-card"><h4>' + r.icon + ' ' + r.title + '</h4><p>' + r.description.substring(0, 60) + '...</p></a>';
+        }).join('');
+
+        below.innerHTML = `
+          <div class="related-section">
+            <h3>📖 相关文章</h3>
+            <div class="related-grid">${relatedHtml}</div>
+          </div>
+          <div class="comments-section">
+            <h3>💬 讨论</h3>
+            <p>评论功能即将上线。如有想法，欢迎通过 <a href="mailto:z2982468979@163.com" style="color:var(--gold);">邮件</a> 或 <a href="https://github.com/jiegeneedcode" style="color:var(--gold);">GitHub</a> 与我交流。</p>
+          </div>
+        `;
+      }
+    }
+
+    // Share function
+    function share(platform) {
+      const url = encodeURIComponent(window.location.href);
+      const title = encodeURIComponent(article?.title || document.title);
+      const shareUrls = {
+        twitter: 'https://twitter.com/intent/tweet?url=' + url + '&text=' + title,
+        weibo: 'https://service.weibo.com/share/share.php?url=' + url + '&title=' + title
+      };
+      if (platform === 'copy') {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+          alert('链接已复制到剪贴板！');
+        });
+      } else if (shareUrls[platform]) {
+        window.open(shareUrls[platform], '_blank', 'width=600,height=400');
+      }
+    }
+
+    // TOC highlight on scroll
+    function updateTocHighlight() {
+      const headings = document.querySelectorAll('.article-content h2');
+      const tocLinks = document.querySelectorAll('#tocNav a');
+      let current = '';
+      headings.forEach(h => {
+        if (window.scrollY >= h.offsetTop - 150) current = h.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    }
+
+    if (article) {
+      renderArticle(article);
+      window.addEventListener('scroll', updateTocHighlight);
+    } else {
+      document.getElementById('articleContent').innerHTML = `
+        <div style="text-align:center;padding:4rem 2rem;">
+          <h2 style="color:var(--gold);margin-bottom:1rem;">文章未找到</h2>
+          <p style="color:var(--text-muted);margin-bottom:2rem;">抱歉，找不到这篇文章。</p>
+          <a href="posts.html" class="btn" style="display:inline-block;padding:0.8rem 2rem;background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:#000;text-decoration:none;border-radius:var(--radius);font-weight:600;">返回文章列表</a>
+        </div>
+      `;
+    }
+
+    // Scroll to top
+    const scrollTop = document.getElementById('scrollTop');
+    window.addEventListener('scroll', () => {
+      scrollTop.classList.toggle('visible', window.scrollY > 600);
+    });
+    scrollTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
