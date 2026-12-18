@@ -237,7 +237,7 @@
   <header class="page-header">
     <h1><span class="zh">所有文章</span><span class="en">All Posts</span></h1>
     <p>技术文章、学习笔记与开发心得，涵盖 AI、Dev、效率工具等主题</p>
-    <p style="margin-top:0.5rem;">共 <span class="post-count" id="totalCount">108</span> 篇文章</p>
+    <p style="margin-top:0.5rem;">共 <span class="post-count" id="totalCount">109</span> 篇文章</p>
   </header>
 
   <!-- Search & View Toggle -->
@@ -1411,6 +1411,16 @@
           </div>
           <h3>「给模型一个壳、一块内存、一只表」微软 FreeHand 深度解读：200 词的 prompt，为什么赢了 Codex 和 Claude Code</h3>
           <p>12,593 星的微软研究院项目（arXiv:2612.02442）：把 agent harness 里写死的 prompt、工具集、超时、自动压缩全部拿掉，只留一个 bash、一个可编辑的 transcript.json 和一只读数表。11 个设置全胜、平均高 5.1 分、成本低 45%——但换成弱模型，第一方 harness 又赢了回来。文章拆到源码级：transcript 的 last_good 只认服务端接受过的版本，一次编辑被拒要分 400 / 422 / 200 流内三路来认。</p>
+        </div>
+      </a>
+<a href="article.html?id=hot-20261218-1" class="post-card" data-category="AI" data-keywords="PhotoCraft Rust Photoshop 命令引擎 图像编辑 国企投资视角">
+        <div class="post-card-image">🎨</div>
+        <div class="post-card-body">
+          <div class="post-card-meta">
+            <span class="post-card-category cat-ai">AI</span><span>2026-12-18</span><span>⏱ 22 min</span>
+          </div>
+          <h3>「706 个菜单都活着，自评 45 分」PhotoCraft 深度解读：纯 Rust 重写 Photoshop 的三本账</h3>
+          <p>84,945 星的纯 Rust 版 Photoshop：一个 500+ 命令的注册表被 UI / CLI / JSON / MCP 四个入口共用，两份合成器互测，256 像素的写时复制瓦片按 Arc 指针记账。它把成绩单交给 cargo xtask scorecard 生成、CI 禁止手改：广度 76%、可用度 45%、25 个性能预算只达成 3 个、113 个场景里 75 个 not run——这些没跑过的也照写。最硬的两格是 150 层文档按方向键会 panic，以及自家 oracle 过 145/258 但 Photoshop 仍打不开它的导出。</p>
         </div>
       </a>
     </div>
