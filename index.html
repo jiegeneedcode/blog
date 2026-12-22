@@ -669,6 +669,18 @@
       <div class="section-label" data-num="03">Blog</div>
       <h2 class="section-title"><span class="zh">最新文章</span><span class="en">Latest Posts</span></h2>
       <div class="posts-grid">
+<a href="article.html?id=hot-20261222-1" class="post-card reveal">
+          <div class="post-card-image">💾</div>
+          <div class="post-card-body">
+            <div class="post-card-meta">
+              <span class="post-card-category cat-ai">AI</span>
+              <span>2026-12-22</span>
+              <span>24 min</span>
+            </div>
+            <h3>「每个 9 都要用机架买」3FS 深度解读：BIBD 放置、7 个 9 与 100 PiB 的 KVCache</h3>
+            <p>DeepSeek 的 AI 专用分布式文件系统：CRAQ 写全量读任意、FoundationDB 存无状态元数据、chunk 引擎 11 种物理块与 256-bit 位图。最值钱的一段是把数据放置形式化成 BIBD——目标是最小化对端流量的峰值而不是均值，五节点 3 副本只有 10 个致命三元组，80 块盘算出 7 个 9。论文与文档同时写了非目标：不追延迟、不追元数据更新吞吐。</p>
+          </div>
+        </a>
 <a href="article.html?id=hot-20261221-1" class="post-card reveal">
           <div class="post-card-image">🧬</div>
           <div class="post-card-body">
@@ -691,18 +703,6 @@
             </div>
             <h3>「不进会，也不越界」anarlog 深度解读：一句永远返回 false 的函数，和会议记录的三笔账</h3>
             <p>10,582 星的本地优先会议记事本：不进参会者列表，靠设备侧取音；转录按窗口记五态覆盖率，静音不进分母；说话人指纹要双向唯一（0.62 / 0.08）；代码层面把「发过披露」和「同意」写死为两件事，sessionHasLegalConsent 永远返回 false。还有 GPUI 重写后的两行数字：冷启动 4.40 s 到 0.25 s，常驻内存 985 MiB 到 52 MiB。</p>
-          </div>
-        </a>
-<a href="article.html?id=hot-20261218-1" class="post-card reveal">
-          <div class="post-card-image">🎨</div>
-          <div class="post-card-body">
-            <div class="post-card-meta">
-              <span class="post-card-category cat-ai">AI</span>
-              <span>2026-12-18</span>
-              <span>22 min</span>
-            </div>
-            <h3>「706 个菜单都活着，自评 45 分」PhotoCraft 深度解读：纯 Rust 重写 Photoshop 的三本账</h3>
-            <p>84,945 星的纯 Rust 版 Photoshop：一个 500+ 命令的注册表被 UI / CLI / JSON / MCP 四个入口共用，两份合成器互测，256 像素的写时复制瓦片按 Arc 指针记账。它把成绩单交给 cargo xtask scorecard 生成、CI 禁止手改：广度 76%、可用度 45%、25 个性能预算只达成 3 个、113 个场景里 75 个 not run——这些没跑过的也照写。最硬的两格是 150 层文档按方向键会 panic，以及自家 oracle 过 145/258 但 Photoshop 仍打不开它的导出。</p>
           </div>
         </a>
 <a href="article.html?id=ai-agent" class="post-card reveal">
