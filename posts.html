@@ -237,7 +237,7 @@
   <header class="page-header">
     <h1><span class="zh">所有文章</span><span class="en">All Posts</span></h1>
     <p>技术文章、学习笔记与开发心得，涵盖 AI、Dev、效率工具等主题</p>
-    <p style="margin-top:0.5rem;">共 <span class="post-count" id="totalCount">113</span> 篇文章</p>
+    <p style="margin-top:0.5rem;">共 <span class="post-count" id="totalCount">114</span> 篇文章</p>
   </header>
 
   <!-- Search & View Toggle -->
@@ -258,7 +258,7 @@
   <div class="filters">
     <button class="filter-btn active" data-filter="all">全部 <span>16</span></button>
     <button class="filter-btn" data-filter="AI">AI <span>14</span></button>
-    <button class="filter-btn" data-filter="Dev">Dev <span class="count">23</span></span></button>
+    <button class="filter-btn" data-filter="Dev">Dev <span class="count">24</span></span></button>
     <button class="filter-btn" data-filter="Tips">Tips <span class="count">1</span></button>
   </div>
 
@@ -1461,6 +1461,16 @@
           </div>
           <h3>「精度不是小数点的位数」geo-sleuth 深度解读：没有 GPS 的照片，±2 米是交出来的</h3>
           <p>一个 Agent 技能，从一张照片反推拍摄点：候选板把线索分成四级（observed/inferred 只能降权，read/computed 才能排除），按 份额÷页数 排序扫描，28 号脚本各自的边界条件写在注释里。案例从 27,335 段铁路桥收敛到 ±2 米；沙漠案例卡在 1° 手持倾斜（1024×tan1°≈18 px），把横滚一起解出来之后真值从 11.1 px 降到 6.2 px。它公开承认自己没有端到端准确率，也禁止把案例答案写进技能里。</p>
+        </div>
+      </a>
+<a href="article.html?id=hot-20261225-1" class="post-card" data-category="Dev" data-keywords="Argus Windows 任务管理器 Rust GPUI 系统监控 测量口径 国企投资视角">
+        <div class="post-card-image">📊</div>
+        <div class="post-card-body">
+          <div class="post-card-meta">
+            <span class="post-card-category cat-dev">Dev</span><span>2026-12-25</span><span>⏱ 23 min</span>
+          </div>
+          <h3>「34.4% 是怎么算出来的」Argus 深度解读：两个空闲计数器、三条 CPU 口径，和一份把误差写成承诺的测量规范</h3>
+          <p>Rust 加 GPUI 写的 Windows 任务管理器替代品，36,261 星。它把「任务管理器里的 34.4% 是怎么算的」写成了架构文档：空闲周期与独立空闲时间两种口径平均差 2 个百分点，逐秒最多差 6 个点；进程占用按 CycleTime 差量除以时钟增量再乘逻辑处理器数；PID 复用要握句柄或两次快照二次确认。30 天历史是自研 v5/v6 格式，5 秒帧、15 分钟列式封块，误差不超过显示步长的十分之一。</p>
         </div>
       </a>
     </div>
