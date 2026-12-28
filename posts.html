@@ -237,7 +237,7 @@
   <header class="page-header">
     <h1><span class="zh">所有文章</span><span class="en">All Posts</span></h1>
     <p>技术文章、学习笔记与开发心得，涵盖 AI、Dev、效率工具等主题</p>
-    <p style="margin-top:0.5rem;">共 <span class="post-count" id="totalCount">114</span> 篇文章</p>
+    <p style="margin-top:0.5rem;">共 <span class="post-count" id="totalCount">115</span> 篇文章</p>
   </header>
 
   <!-- Search & View Toggle -->
@@ -1471,6 +1471,16 @@
           </div>
           <h3>「34.4% 是怎么算出来的」Argus 深度解读：两个空闲计数器、三条 CPU 口径，和一份把误差写成承诺的测量规范</h3>
           <p>Rust 加 GPUI 写的 Windows 任务管理器替代品，36,261 星。它把「任务管理器里的 34.4% 是怎么算的」写成了架构文档：空闲周期与独立空闲时间两种口径平均差 2 个百分点，逐秒最多差 6 个点；进程占用按 CycleTime 差量除以时钟增量再乘逻辑处理器数；PID 复用要握句柄或两次快照二次确认。30 天历史是自研 v5/v6 格式，5 秒帧、15 分钟列式封块，误差不超过显示步长的十分之一。</p>
+        </div>
+      </a>
+<a href="article.html?id=hot-20261228-1" class="post-card" data-category="Dev" data-keywords="OR-Tools CP-SAT 约束规划 运筹优化 求解器 整数规划 国企投资视角">
+        <div class="post-card-image">📐</div>
+        <div class="post-card-body">
+          <div class="post-card-meta">
+            <span class="post-card-category cat-dev">Dev</span><span>2026-12-28</span><span>⏱ 23 min</span>
+          </div>
+          <h3>「它说 OPTIMAL，其实还差 2.4%」Google OR-Tools 深度解读：1.1 万亿种组合、8 个 worker 的分工，和一份把界写进响应的证明协议</h3>
+          <p>谷歌的运筹套件，日榜第 7。CP-SAT 把整数变量编码成布尔文字，用 CDCL 学子句加 LP 松弛一起证界：150 任务排产实测 3 秒得 FEASIBLE、差 7.2%；把 relative_gap_limit 调到 5% 后状态变 OPTIMAL，实际仍差 2.4%。8 个 worker 是 6 个 full subsolver 的分工，两次跑出 732 与 738；打开 interleave_search 才逐位可复现，代价是同时间解更差。</p>
         </div>
       </a>
     </div>
