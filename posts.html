@@ -237,7 +237,7 @@
   <header class="page-header">
     <h1><span class="zh">所有文章</span><span class="en">All Posts</span></h1>
     <p>技术文章、学习笔记与开发心得，涵盖 AI、Dev、效率工具等主题</p>
-    <p style="margin-top:0.5rem;">共 <span class="post-count" id="totalCount">115</span> 篇文章</p>
+    <p style="margin-top:0.5rem;">共 <span class="post-count" id="totalCount">116</span> 篇文章</p>
   </header>
 
   <!-- Search & View Toggle -->
@@ -1481,6 +1481,16 @@
           </div>
           <h3>「它说 OPTIMAL，其实还差 2.4%」Google OR-Tools 深度解读：1.1 万亿种组合、8 个 worker 的分工，和一份把界写进响应的证明协议</h3>
           <p>谷歌的运筹套件，日榜第 7。CP-SAT 把整数变量编码成布尔文字，用 CDCL 学子句加 LP 松弛一起证界：150 任务排产实测 3 秒得 FEASIBLE、差 7.2%；把 relative_gap_limit 调到 5% 后状态变 OPTIMAL，实际仍差 2.4%。8 个 worker 是 6 个 full subsolver 的分工，两次跑出 732 与 738；打开 interleave_search 才逐位可复现，代价是同时间解更差。</p>
+        </div>
+      </a>
+<a href="article.html?id=hot-20261229-1" class="post-card" data-category="Dev" data-keywords="agent-wechat 微信协议 Rust MMTLS 幂等键 国企投资视角">
+        <div class="post-card-image">💬</div>
+        <div class="post-card-body">
+          <div class="post-card-meta">
+            <span class="post-card-category cat-dev">Dev</span><span>2026-12-29</span><span>⏱ 24 min</span>
+          </div>
+          <h3>「不装官方客户端，也能发消息」agent-wechat 深度解读：两本存储、四条账，与一条 32 KiB 的协议红线</h3>
+          <p>MIT 许可的 Rust 项目，按微信 Linux 4.1.13.26 的协议把客户端重写了一遍，3,611 星、3,082 个文件。它把官方 profile 格式当契约：历史与媒体写进官方格式，凭据与作业另存一本；每次发送先落幂等键再走网络，三种结局里唯一不可判定的那一种被做成正式状态 needs_review，永不自动重发。语音上限 60 秒 456,010 字节，因为一个短链请求只走一条 MMTLS 记录，超过 32 KiB 必须按 offset 与 length 分段。字段 13 被认作 server_sequence，依据是 319 次精确对齐。它也把不做的部分写在门口：群发与建群未验证，接管官方 profile 只在 Linux，账号风险由使用者承担。</p>
         </div>
       </a>
     </div>
