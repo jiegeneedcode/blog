@@ -669,6 +669,18 @@
       <div class="section-label" data-num="03">Blog</div>
       <h2 class="section-title"><span class="zh">最新文章</span><span class="en">Latest Posts</span></h2>
       <div class="posts-grid">
+<a href="article.html?id=hot-20261229-1" class="post-card reveal">
+          <div class="post-card-image">💬</div>
+          <div class="post-card-body">
+            <div class="post-card-meta">
+              <span class="post-card-category cat-dev">Dev</span>
+              <span>2026-12-29</span>
+              <span>24 min</span>
+            </div>
+            <h3>「不装官方客户端，也能发消息」agent-wechat 深度解读：两本存储、四条账，与一条 32 KiB 的协议红线</h3>
+            <p>MIT 许可的 Rust 项目，按微信 Linux 4.1.13.26 的协议把客户端重写了一遍，3,611 星、3,082 个文件。它把官方 profile 格式当契约：历史与媒体写进官方格式，凭据与作业另存一本；每次发送先落幂等键再走网络，三种结局里唯一不可判定的那一种被做成正式状态 needs_review，永不自动重发。语音上限 60 秒 456,010 字节，因为一个短链请求只走一条 MMTLS 记录，超过 32 KiB 必须按 offset 与 length 分段。字段 13 被认作 server_sequence，依据是 319 次精确对齐。它也把不做的部分写在门口：群发与建群未验证，接管官方 profile 只在 Linux，账号风险由使用者承担。</p>
+          </div>
+        </a>
 <a href="article.html?id=hot-20261228-1" class="post-card reveal">
           <div class="post-card-image">📐</div>
           <div class="post-card-body">
@@ -691,18 +703,6 @@
             </div>
             <h3>「34.4% 是怎么算出来的」Argus 深度解读：两个空闲计数器、三条 CPU 口径，和一份把误差写成承诺的测量规范</h3>
             <p>Rust 加 GPUI 写的 Windows 任务管理器替代品，36,261 星。它把「任务管理器里的 34.4% 是怎么算的」写成了架构文档：空闲周期与独立空闲时间两种口径平均差 2 个百分点，逐秒最多差 6 个点；进程占用按 CycleTime 差量除以时钟增量再乘逻辑处理器数；PID 复用要握句柄或两次快照二次确认。30 天历史是自研 v5/v6 格式，5 秒帧、15 分钟列式封块，误差不超过显示步长的十分之一。</p>
-          </div>
-        </a>
-<a href="article.html?id=hot-20261223-1" class="post-card reveal">
-          <div class="post-card-image">🧭</div>
-          <div class="post-card-body">
-            <div class="post-card-meta">
-              <span class="post-card-category cat-ai">AI</span>
-              <span>2026-12-23</span>
-              <span>21 min</span>
-            </div>
-            <h3>「精度不是小数点的位数」geo-sleuth 深度解读：没有 GPS 的照片，±2 米是交出来的</h3>
-            <p>一个 Agent 技能，从一张照片反推拍摄点：候选板把线索分成四级（observed/inferred 只能降权，read/computed 才能排除），按 份额÷页数 排序扫描，28 号脚本各自的边界条件写在注释里。案例从 27,335 段铁路桥收敛到 ±2 米；沙漠案例卡在 1° 手持倾斜（1024×tan1°≈18 px），把横滚一起解出来之后真值从 11.1 px 降到 6.2 px。它公开承认自己没有端到端准确率，也禁止把案例答案写进技能里。</p>
           </div>
         </a>
 <a href="article.html?id=ai-agent" class="post-card reveal">
